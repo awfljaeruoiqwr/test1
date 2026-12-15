@@ -18,15 +18,10 @@ def hidden(h):
     return d
 
 def summarize(h):
-    out = []
-    out.append("DATE " + str(re.findall(r'lblGameDate[^>]*>([^<]*)', h)) + " TEAM " + str(re.findall(r'hfSearchTeam"[^>]*value="([^"]*)"', h)))
-    for m in re.finditer(r"<h4[^>]*>(.*?)</h4>\s*(<table.*?</table>)?", h, re.S):
-        out.append("H4 " + re.sub(r"\s+", " ", m.group(1)))
-        tb = m.group(2) or ""
-        out.append("  TH " + " | ".join(re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<th[^>]*>(.*?)</th>", tb, re.S)))
-        for tr in re.findall(r"<tr>(.*?)</tr>", tb, re.S)[1:60]:
-            out.append("  TR " + " | ".join(re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)))
-    return "\n".join(out)
+    h = re.sub(r"<script.*?</script>", "", h, flags=re.S)
+    i = h.find("등/말소 현황")
+    seg = h[i - 60:i + 6000] if i >= 0 else "NOT FOUND"
+    return re.sub(r"\s+", " ", seg)
 
 def fetch(team, date):
     r = S.get(URL, timeout=30)
@@ -38,10 +33,10 @@ def fetch(team, date):
     r2 = S.post(URL, data=d, timeout=30)
     return "STATUS %s\n%s" % (r2.status_code, summarize(r2.text))
 
-for date in ("", "20261012", "20260920", "20260921"):
+for date in ("20260921", "20260920", "20260919", "20260918", "20260917", "20260916", "20260915", "20260914", "20260913", "20260912", "20260911", "20260910", "20261001", "20261005", "20260901", "20260825"):
     try:
-        txt = fetch("HT", date or "20261215")
+        txt = fetch("HT", date)
     except Exception as e:
         txt = "ERROR %r" % e
-    with open(os.path.join(OUT, "ht_%s.txt" % (date or "default")), "w", encoding="utf-8") as f:
-        f.write(txt[:40000])
+    with open(os.path.join(OUT, "mv_%s.txt" % date), "w", encoding="utf-8") as f:
+        f.write(txt[:9000])
