@@ -1,24 +1,13 @@
 #!/usr/bin/env python3
-"""Discovery run 3: team roster page postback for KIA."""
+"""Discovery run 4: KIA roster by date via postback."""
 import os, re, sys, requests
 BASE = "https://www.koreabaseball.com"
 URL = BASE + "/Player/Register.aspx"
+P = "ctl00$ctl00$ctl00$cphContents$cphContents$cphContents$"
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 S = requests.Session()
 S.headers.update({"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15", "Referer": URL, "Accept-Language": "ko-KR,ko;q=0.9"})
-
-def w(name, txt):
-    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
-        f.write(txt[:40000])
-
-r = S.get(URL, timeout=30)
-html = r.text
-scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
-js = [s for s in scripts if "fnSearchChange" in s or "hfSearchTeam" in s or "doPostBack" in s]
-w("register_js.txt", "\n=====\n".join(js))
-inputs = re.findall(r"<input[^>]*>", html)
-w("register_inputs.txt", "\n".join(re.sub(r'value="/wE[^"]*"', 'value="<VS>"', i) for i in inputs))
 
 def hidden(h):
     d = {}
@@ -28,22 +17,31 @@ def hidden(h):
             d[n.group(1)] = v.group(1) if v else ""
     return d
 
-def compact(h):
-    h = re.sub(r'value="/wE[^"]*"', 'value="<VS>"', h)
-    i = h.find('class="date-select"')
-    h = h[i:] if i >= 0 else h
-    h = re.sub(r"<script.*?</script>", "", h, flags=re.S)
-    return re.sub(r"\s+", " ", h)
+def summarize(h):
+    out = []
+    out.append("DATE " + str(re.findall(r'lblGameDate[^>]*>([^<]*)', h)) + " TEAM " + str(re.findall(r'hfSearchTeam"[^>]*value="([^"]*)"', h)))
+    for m in re.finditer(r"<h4[^>]*>(.*?)</h4>\s*(<table.*?</table>)?", h, re.S):
+        out.append("H4 " + re.sub(r"\s+", " ", m.group(1)))
+        tb = m.group(2) or ""
+        out.append("  TH " + " | ".join(re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<th[^>]*>(.*?)</th>", tb, re.S)))
+        for tr in re.findall(r"<tr>(.*?)</tr>", tb, re.S)[1:60]:
+            out.append("  TR " + " | ".join(re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)))
+    return "\n".join(out)
 
-# guess: team change posts hidden field named like hfSearchTeam
-d = hidden(html)
-w("register_hidden_names.txt", "\n".join(d.keys()))
-for key in [k for k in d if "Team" in k or "team" in k or "hf" in k.lower()]:
-    pass
-cands = [k for k in d if "Team" in k or "hfSearch" in k]
-d2 = dict(d)
-for k in cands:
-    d2[k] = "HT"
-d2["__EVENTTARGET"] = ""
-r2 = S.post(URL, data=d2, timeout=30)
-w("register_ht_try1.txt", "STATUS %s cands=%s\n%s" % (r2.status_code, cands, compact(r2.text)))
+def fetch(team, date):
+    r = S.get(URL, timeout=30)
+    d = hidden(r.text)
+    d[P + "hfSearchTeam"] = team
+    d[P + "hfSearchDate"] = date
+    d["__EVENTTARGET"] = P + "btnCalendarSelect"
+    d["__EVENTARGUMENT"] = ""
+    r2 = S.post(URL, data=d, timeout=30)
+    return "STATUS %s\n%s" % (r2.status_code, summarize(r2.text))
+
+for date in ("", "20261012", "20260920", "20260921"):
+    try:
+        txt = fetch("HT", date or "20261215")
+    except Exception as e:
+        txt = "ERROR %r" % e
+    with open(os.path.join(OUT, "ht_%s.txt" % (date or "default")), "w", encoding="utf-8") as f:
+        f.write(txt[:40000])
