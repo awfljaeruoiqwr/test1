@@ -1,0 +1,39 @@
+STATUS 200
+DATE ['2026.10.12(월)'] TEAM ['HT']
+H4 KBO 리그
+  TH 
+H4 게시판
+  TH 
+H4 ABOUT KBO
+  TH 
+H4 주요 사업・행사
+  TH 
+H4 일정・결과
+  TH 
+H4 기록・순위
+  TH 
+H4 선수
+  TH 
+H4 미디어・뉴스
+  TH 
+H4 퓨처스리그
+  TH 
+H4 KBO 리그
+  TH 
+H4 게시판
+  TH 
+H4 ABOUT KBO
+  TH 
+H4 주요 사업・행사
+  TH 
+H4 선수 등록 현황
+  TH 
+H4 KIA 타이거즈 선수등록명단
+  TH 등번호 | 감독 | 투타유형 | 생년월일 | 체격
+  TR 71 | 이범호 | 우투우타 | 1981-11-25 | 183cm, 95kg
+H4 KIA 타이거즈 등/말소 현황
+  TH 
+H4 등록 선수
+  TH 
+H4 역대 선수
+  TH 
