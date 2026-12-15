@@ -1,0 +1,10 @@
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="<VS>" />
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="3CB9947C" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="<VS>" />
+<input class="ipt-search" type="text" id="txtTopPlayerWord" placeholder="선수 검색하기" />
+<input type="text" id="txtGameDate" style="display:none;"/>
+<input type="hidden" name="ctl00$ctl00$ctl00$cphContents$cphContents$cphContents$hfSearchTeam" id="cphContents_cphContents_cphContents_hfSearchTeam" value="SS" />
+<input type="hidden" name="ctl00$ctl00$ctl00$cphContents$cphContents$cphContents$hfSearchDate" id="cphContents_cphContents_cphContents_hfSearchDate" value="20261012" />
+<input type="submit" name="ctl00$ctl00$ctl00$cphContents$cphContents$cphContents$btnCalendarSelect" value="" id="cphContents_cphContents_cphContents_btnCalendarSelect" style="display:none;" />
