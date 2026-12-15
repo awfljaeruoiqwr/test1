@@ -1,14 +1,19 @@
-name: kia-widget-probe
+name: kia-widget
 on:
+  schedule:
+    - cron: "*/30 0-14 * * *"   # 09:00-23:30 KST
   push:
     paths:
-      - "kia-widget/probe.py"
-      - ".github/workflows/kia-widget-probe.yml"
+      - "kia-widget/scrape.py"
+      - ".github/workflows/kia-widget.yml"
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: kia-widget
+  cancel-in-progress: false
 jobs:
-  probe:
+  scrape:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,13 +27,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python code/kia-widget/probe.py data/probe
-        continue-on-error: true
-      - name: commit
+      - name: scrape
+        run: python code/kia-widget/scrape.py data/data.json --selftest
+      - name: publish
         working-directory: data
         run: |
           git config user.name "kia-widget-bot"
           git config user.email "kia-widget-bot@users.noreply.github.com"
+          git rm -rq --ignore-unmatch probe
           git add -A
-          git diff --cached --quiet || git commit -m "probe $(date -u +%FT%TZ)"
+          git diff --cached --quiet || git commit -m "update $(date -u +%FT%TZ)"
           git push origin kia-data
